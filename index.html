@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Slider Mavegsa - Colores Oficiales</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        // Configuración de colores personalizados de Mavegsa para Tailwind
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mavegsa: {
+                            blue: '#009EE2',    /* Azul/Celeste Oficial */
+                            orange: '#FF8200',  /* Naranja Oficial */
+                            darkBlue: '#0A2540',/* Azul Oscuro de contraste */
+                            navy: '#0C1E36',    /* Fondo marino profundo */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b132b;
+            color: #f1f5f9;
+        }
+        /* Personalización de barra de progreso con el color Cyan oficial */
+        .progress-bar {
+            transition: width linear;
+        }
+        /* Estilos para transiciones de opacidad en modo Fade */
+        .fade-slide {
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <!-- Logotipo simulado con los colores corporativos oficiales de Mavegsa -->
+                <div class="flex items-center gap-1.5 font-black text-2xl tracking-tighter">
+                    <span class="text-mavegsa-blue">MAVEG</span><span class="text-mavegsa-orange">SA</span>
+                </div>
+                <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-tight text-slate-200">Slider Engine <span class="text-mavegsa-blue">v2.1</span></h1>
+                    <p class="text-[10px] text-slate-400">Paleta de colores oficial adaptada con etiquetas &lt;img&gt;</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-mavegsa-blue/10 text-mavegsa-blue border border-mavegsa-blue/20">
+                    <span class="h-2 w-2 rounded-full bg-mavegsa-blue animate-pulse"></span> Responsivo Móvil Corregido
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- COLUMNA IZQUIERDA: VISTA PREVIA DEL SLIDER (8 cols) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold flex items-center gap-2 text-slate-200">
+                    <i class="fa-solid fa-laptop-code text-mavegsa-blue"></i> Vista Previa en Tiempo Real
+                </h2>
+                <div class="flex items-center gap-2 bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs">
+                    <button id="btn-desktop" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition" onclick="setViewport('desktop')">
+                        <i class="fa-solid fa-desktop mr-1"></i> Escritorio
+                    </button>
+                    <button id="btn-tablet" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition" onclick="setViewport('tablet')">
+                        <i class="fa-solid fa-tablet-screen-button mr-1"></i> Tablet
+                    </button>
+                    <button id="btn-mobile" class="px-2.5 py-1 rounded bg-mavegsa-blue text-white font-medium shadow-sm transition" onclick="setViewport('mobile')">
+                        <i class="fa-solid fa-mobile-screen-button mr-1"></i> Móvil (Ver Corrección)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenedor del Simulador de Pantallas (Por defecto inicia en tamaño móvil ajustado para ver la corrección de inmediato) -->
+            <div id="viewport-container" class="w-full bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl transition-all duration-300" style="max-width: 375px; margin: 0 auto;">
+                
+                <!-- EL SLIDER REAL -->
+                <div id="main-slider" class="relative w-full h-[320px] md:h-[500px] overflow-hidden select-none bg-black">
+                    
+                    <!-- Barra de Progreso Autoplay usando el Azul Oficial -->
+                    <div class="absolute top-0 left-0 w-full h-1 bg-slate-800/50 z-30">
+                        <div id="autoplay-progress" class="h-full bg-mavegsa-blue w-0 progress-bar"></div>
+                    </div>
+
+                    <!-- Contenedor de Diapositivas (Slider Wrapper) -->
+                    <div id="slides-wrapper" class="relative w-full h-full flex transition-transform duration-700 cubic-bezier(0.4, 0, 0.2, 1)">
+                        <!-- Diapositivas dinámicas inyectadas por JS -->
+                    </div>
+
+                    <!-- Botones de Navegación (Flechas más estilizadas y pequeñas en móvil para evitar pisar textos) -->
+                    <button id="prev-slide" class="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 md:w-12 md:h-12 rounded-full bg-slate-900/80 hover:bg-mavegsa-blue hover:text-white backdrop-blur-sm border border-slate-700/50 flex items-center justify-center text-white transition-all transform hover:scale-105 active:scale-95 focus:outline-none">
+                        <i class="fa-solid fa-chevron-left text-xs md:text-lg"></i>
+                    </button>
+                    <button id="next-slide" class="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 md:w-12 md:h-12 rounded-full bg-slate-900/80 hover:bg-mavegsa-blue hover:text-white backdrop-blur-sm border border-slate-700/50 flex items-center justify-center text-white transition-all transform hover:scale-105 active:scale-95 focus:outline-none">
+                        <i class="fa-solid fa-chevron-right text-xs md:text-lg"></i>
+                    </button>
+
+                    <!-- Paginación (Puntos/Dots en color Azul) -->
+                    <div id="slider-dots" class="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 md:gap-2">
+                        <!-- Puntos dinámicos inyectados por JS -->
+                    </div>
+
+                    <!-- Indicador visual del uso de IMG -->
+                    <div class="absolute bottom-4 left-4 z-20 hidden md:flex items-center gap-2 bg-slate-900/90 backdrop-blur px-3 py-1.5 rounded-full border border-slate-700 text-xs text-slate-300">
+                        <span class="flex h-2 w-2 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-mavegsa-blue opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-mavegsa-blue"></span>
+                        </span>
+                        <span>Renderizado por <code>&lt;img&gt;</code></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Información técnica sobre el renderizado de la imagen -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-mobile-screen text-mavegsa-blue text-lg"></i>
+                    <p>Hemos adaptado los tamaños de fuente, los paddings de contención y el diseño de los botones para pantallas móviles táctiles, asegurando lectura fluida y sin desbordamientos de texto.</p>
+                </div>
+                <div class="shrink-0 flex gap-2">
+                    <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">Mobile First</span>
+                    <span class="bg-slate-800 px-2 py-1 rounded border border-slate-700">Autofit</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA: CONFIGURACIÓN Y CÓDIGO (4 cols) -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Panel de Parámetros -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col gap-4">
+                <h3 class="font-bold text-slate-100 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-sliders text-mavegsa-orange"></i> Personalizar Slider
+                </h3>
+
+                <!-- Tipo de Transición -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Efecto de Transición</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="trans-slide" class="py-2 px-3 rounded-lg border bg-mavegsa-blue/10 text-mavegsa-blue border-mavegsa-blue/30 text-sm font-medium flex items-center justify-center gap-2 transition" onclick="setTransition('slide')">
+                            <i class="fa-solid fa-arrows-left-right"></i> Desplazar (Slide)
+                        </button>
+                        <button id="trans-fade" class="py-2 px-3 rounded-lg border bg-slate-800 text-slate-400 border-slate-700 hover:text-white text-sm font-medium flex items-center justify-center gap-2 transition" onclick="setTransition('fade')">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Desvanecer (Fade)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Object Fit (Ajuste de Imagen) -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Ajuste de Imagen (Object Fit)</label>
+                        <span class="text-[10px] text-mavegsa-blue cursor-help" title="Cover: Llena todo el espacio (ideal para fotos de fondo). Contain: Muestra la imagen promocional completa sin recortar (perfecto para artes armados con textos integrados).">¿Qué es esto?</span>
+                    </div>
+                    <select id="select-object-fit" class="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg py-2 px-3 text-sm focus:outline-none focus:border-mavegsa-blue" onchange="updateObjectFit(this.value)">
+                        <option value="cover">object-cover (Recomendado para fotografías de obras)</option>
+                        <option value="contain">object-contain (Ideal para artes armados/promociones)</option>
+                    </select>
+                </div>
+
+                <!-- Autoplay controls -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Auto-reproducir (Autoplay)</label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-autoplay" class="sr-only peer" checked onchange="toggleAutoplay(this.checked)">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-mavegsa-blue"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-slate-500">Velocidad:</span>
+                        <input type="range" id="autoplay-speed" min="2000" max="10000" step="500" value="5000" class="flex-1 accent-mavegsa-blue h-1.5 bg-slate-700 rounded-lg cursor-pointer" oninput="updateSpeed(this.value)">
+                        <span id="speed-label" class="text-xs font-mono text-mavegsa-blue w-12 text-right">5.0s</span>
+                    </div>
+                </div>
+
+                <!-- Altura del Slider -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Altura en Computadora</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="py-1 px-2 text-xs rounded border border-slate-700 bg-slate-800 text-slate-300 hover:border-mavegsa-blue" onclick="setSliderHeight('400px')">400px (Bajo)</button>
+                        <button class="py-1 px-2 text-xs rounded border border-mavegsa-blue bg-mavegsa-blue/10 text-mavegsa-blue" id="height-default" onclick="setSliderHeight('500px')">500px (Medio)</button>
+                        <button class="py-1 px-2 text-xs rounded border border-slate-700 bg-slate-800 text-slate-300 hover:border-mavegsa-blue" onclick="setSliderHeight('650px')">650px (Alto)</button>
+                    </div>
+                </div>
+
+                <!-- Diapositivas Contenido Editor -->
+                <div class="border-t border-slate-800 pt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Gestión de Diapositivas</label>
+                        <button class="text-xs text-mavegsa-blue hover:text-mavegsa-blue/80" onclick="addNewSlide()"><i class="fa-solid fa-plus mr-1"></i> Añadir</button>
+                    </div>
+                    <div id="slide-items-container" class="max-h-56 overflow-y-auto flex flex-col gap-2 pr-1">
+                        <!-- Items de slides dinámicos -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción / Código -->
+            <div class="flex flex-col gap-3">
+                <button onclick="openCodeModal()" class="w-full bg-mavegsa-blue hover:bg-mavegsa-blue/90 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-mavegsa-blue/15 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-code text-lg"></i> Obtener Código Oficial Mavegsa
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MODAL DE EXPORTACIÓN DE CÓDIGO -->
+    <div id="code-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl">
+            
+            <!-- Header del Modal -->
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-1.5 bg-mavegsa-blue/10 text-mavegsa-blue rounded-lg">
+                        <i class="fa-solid fa-file-code text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-100">Código Listo con Identidad de Marca</h4>
+                        <p class="text-xs text-slate-400">Copia este código y pégalo directamente en tu web de Mavegsa.</p>
+                    </div>
+                </div>
+                <button onclick="closeCodeModal()" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-lg transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body del Modal / Contenedor del código -->
+            <div class="p-5 overflow-y-auto flex-1 bg-slate-950 text-slate-300 font-mono text-xs leading-relaxed relative">
+                <div class="absolute top-4 right-4 z-10">
+                    <button onclick="copyGeneratedCode()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white px-3 py-1.5 rounded-md border border-slate-700 flex items-center gap-1.5 transition">
+                        <i id="copy-icon" class="fa-solid fa-copy"></i> <span id="copy-text">Copiar Código</span>
+                    </button>
+                </div>
+                <pre><code id="code-block" class="block whitespace-pre-wrap select-all"></code></pre>
+            </div>
+
+            <!-- Footer del Modal -->
+            <div class="p-4 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between text-xs text-slate-400">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-400"></i> No requiere dependencias pesadas. Optimizado para SEO y velocidad móvil.</span>
+                <button onclick="closeCodeModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg transition font-semibold">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script del Motor del Slider -->
+    <script>
+        // Datos de Diapositivas Iniciales (Enfocado en la construcción / Mavegsa Drywall)
+        let slidesData = [
+            {
+                id: 1,
+                imgUrl: "https://images.unsplash.com/photo-1541535650810-10d26f5c2ab3?q=80&w=1600&auto=format&fit=crop",
+                title: "TEJA ASFÁLTICA IKO CAMBRIDGE",
+                desc: "Diseño arquitectónico de vanguardia con 30 años de garantía. Máxima impermeabilización y belleza estética para tus techos.",
+                btnText: "Ver Tejas Asfálticas",
+                btnLink: "https://mavegsa.com/site/product-category.php?c=30"
+            },
+            {
+                id: 2,
+                imgUrl: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=1600&auto=format&fit=crop",
+                title: "SISTEMAS INTEGRALES DE DRYWALL",
+                desc: "Proveemos perfiles metálicos, placas de fibrocemento, yeso y accesorios de las mejores marcas del mercado nacional e internacional.",
+                btnText: "Nuestras Tiendas",
+                btnLink: "https://mavegsa.com/site/our-shops.php"
+            },
+            {
+                id: 3,
+                imgUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
+                title: "AISLANTES TERMOACÚSTICOS",
+                desc: "Reduce el calor y el ruido con nuestras lanas de fibra de vidrio y soluciones termoacústicas de alta densidad certificadas.",
+                btnText: "Escríbenos para Cotizar",
+                btnLink: "https://mavegsa.com/site/contact.php"
+            }
+        ];
+
+        // Estado del Slider
+        let currentIndex = 0;
+        let transitionType = 'slide'; // 'slide' o 'fade'
+        let objectFitType = 'cover';  // 'cover' o 'contain'
+        let autoplayEnabled = true;
+        let autoplaySpeed = 5000;     // ms
+        let autoplayTimer = null;
+        let progressInterval = null;
+        let progressPercent = 0;
+
+        // Variables DOM de control
+        const slidesWrapper = document.getElementById('slides-wrapper');
+        const dotsContainer = document.getElementById('slider-dots');
+        const prevBtn = document.getElementById('prev-slide');
+        const nextBtn = document.getElementById('next-slide');
+        const slideItemsContainer = document.getElementById('slide-items-container');
+
+        // Inicializar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSlider();
+            renderControlList();
+            startAutoplay();
+
+            // Event Listeners de navegación
+            prevBtn.addEventListener('click', () => {
+                navigate('prev');
+                resetAutoplayProgress();
+            });
+            nextBtn.addEventListener('click', () => {
+                navigate('next');
+                resetAutoplayProgress();
+            });
+
+            // Soporte para gestos táctiles (Swipe)
+            initTouchGestures();
+            
+            // Iniciar simulador por defecto en móvil para verificar la corrección
+            setViewport('mobile');
+        });
+
+        // Renderizar el Slider en pantalla
+        function renderSlider() {
+            slidesWrapper.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            // Configurar Layout según tipo de transición
+            if (transitionType === 'fade') {
+                slidesWrapper.className = "relative w-full h-full";
+            } else {
+                slidesWrapper.className = "relative w-full h-full flex transition-transform duration-700 ease-out";
+                slidesWrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+            }
+
+            slidesData.forEach((slide, idx) => {
+                // Crear Diapositiva
+                const slideEl = document.createElement('div');
+                
+                if (transitionType === 'fade') {
+                    slideEl.className = `absolute inset-0 w-full h-full fade-slide z-10 ${idx === currentIndex ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`;
+                } else {
+                    slideEl.className = "min-w-full h-full relative shrink-0 overflow-hidden";
+                }
+
+                // Generar HTML de la diapositiva usando la etiqueta IMG real con object-fit para evitar pérdida de resolución
+                slideEl.innerHTML = `
+                    <img 
+                        src="${slide.imgUrl}" 
+                        alt="${slide.title}" 
+                        class="absolute inset-0 w-full h-full object-${objectFitType} transition-all duration-700"
+                        style="transform-origin: center center;"
+                    />
+                    <!-- Overlay degradado oscuro para legibilidad superior del texto con los tonos de azul oscuro de Mavegsa -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#0C1E36]/95 via-[#0C1E36]/75 to-transparent md:to-[#0C1E36]/15 z-10"></div>
+                    
+                    <!-- Contenedor del contenido adaptado a pantallas pequeñas de forma segura -->
+                    <div class="absolute inset-0 z-20 flex items-center px-4 sm:px-12 md:px-16 lg:px-24">
+                        <div class="w-full max-w-2xl text-left flex flex-col items-start gap-2 sm:gap-3 md:gap-4 transform transition-all duration-1000 ${idx === currentIndex ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}">
+                            <span class="bg-[#FF8200] text-white text-[9px] sm:text-[10px] md:text-xs font-extrabold uppercase tracking-widest px-2.5 py-0.5 md:py-1 rounded-full shadow-md shadow-[#FF8200]/25">
+                                Mavegsa • Especialistas
+                            </span>
+                            <h2 class="text-lg sm:text-2xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight break-words drop-shadow-sm w-full">
+                                ${slide.title}
+                            </h2>
+                            <p class="text-[11px] sm:text-xs md:text-sm lg:text-base text-slate-200 leading-relaxed max-w-xl break-words line-clamp-3 sm:line-clamp-none">
+                                ${slide.desc}
+                            </p>
+                            <a href="${slide.btnLink}" target="_blank" class="mt-1 group inline-flex items-center gap-1.5 bg-[#009EE2] hover:bg-[#FF8200] text-white font-bold py-2 px-3.5 sm:py-2.5 sm:px-5 md:py-3 md:px-6 rounded-lg text-[10px] sm:text-xs md:text-sm shadow-lg shadow-[#009EE2]/20 hover:shadow-[#FF8200]/30 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-250">
+                                <span>${slide.btnText}</span>
+                                <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform text-[9px] sm:text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                slidesWrapper.appendChild(slideEl);
+
+                // Crear punto indicador (Dot)
+                const dot = document.createElement('button');
+                dot.className = `h-1.5 md:h-2 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-6 md:w-8 bg-[#009EE2]' : 'w-1.5 md:w-2.5 bg-slate-600 hover:bg-slate-400'}`;
+                dot.setAttribute('aria-label', `Ir a diapositiva ${idx + 1}`);
+                dot.onclick = () => {
+                    goToSlide(idx);
+                    resetAutoplayProgress();
+                };
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        // Renderizar Lista de control lateral
+        function renderControlList() {
+            slideItemsContainer.innerHTML = '';
+            slidesData.forEach((slide, idx) => {
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-lg border text-xs flex flex-col gap-2 transition ${idx === currentIndex ? 'bg-slate-800/80 border-mavegsa-blue/50' : 'bg-slate-850 border-slate-800'}`;
+                item.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-300">Slide ${idx + 1}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="goToSlide(${idx})" class="hover:text-mavegsa-blue text-slate-400 p-1" title="Visualizar este slide">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button onclick="deleteSlide(${idx})" class="hover:text-red-500 text-slate-400 p-1 ${slidesData.length <= 1 ? 'hidden' : ''}" title="Eliminar slide">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="text" value="${slide.title}" onchange="editSlideField(${idx}, 'title', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200 focus:border-mavegsa-blue outline-none" placeholder="Título">
+                    <input type="text" value="${slide.imgUrl}" onchange="editSlideField(${idx}, 'imgUrl', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 focus:border-mavegsa-blue outline-none font-mono text-[10px]" placeholder="URL de la imagen">
+                `;
+                slideItemsContainer.appendChild(item);
+            });
+        }
+
+        // Navegación
+        function navigate(direction) {
+            if (direction === 'next') {
+                currentIndex = (currentIndex + 1) % slidesData.length;
+            } else {
+                currentIndex = (currentIndex - 1 + slidesData.length) % slidesData.length;
+            }
+            updateActiveStates();
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            updateActiveStates();
+        }
+
+        function updateActiveStates() {
+            // Actualizar slider principal
+            if (transitionType === 'fade') {
+                const slides = slidesWrapper.children;
+                for (let i = 0; i < slides.length; i++) {
+                    if (i === currentIndex) {
+                        slides[i].classList.add('opacity-100', 'pointer-events-auto');
+                        slides[i].classList.remove('opacity-0', 'pointer-events-none');
+                        // Animación de subida del contenido
+                        const contentBox = slides[i].querySelector('.w-full.max-w-2xl');
+                        if (contentBox) contentBox.classList.replace('translate-y-6', 'translate-y-0'), contentBox.classList.replace('opacity-0', 'opacity-100');
+                    } else {
+                        slides[i].classList.remove('opacity-100', 'pointer-events-auto');
+                        slides[i].classList.add('opacity-0', 'pointer-events-none');
+                        const contentBox = slides[i].querySelector('.w-full.max-w-2xl');
+                        if (contentBox) contentBox.classList.replace('translate-y-0', 'translate-y-6'), contentBox.classList.replace('opacity-100', 'opacity-0');
+                    }
+                }
+            } else {
+                slidesWrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+                // Animación interna de textos al deslizar
+                Array.from(slidesWrapper.children).forEach((slide, i) => {
+                    const contentBox = slide.querySelector('.w-full.max-w-2xl');
+                    if (contentBox) {
+                        if (i === currentIndex) {
+                            setTimeout(() => {
+                                contentBox.classList.replace('translate-y-6', 'translate-y-0');
+                                contentBox.classList.replace('opacity-0', 'opacity-100');
+                            }, 100);
+                        } else {
+                            contentBox.classList.replace('translate-y-0', 'translate-y-6');
+                            contentBox.classList.replace('opacity-100', 'opacity-0');
+                        }
+                    }
+                });
+            }
+
+            // Actualizar puntos (dots)
+            const dots = dotsContainer.children;
+            for (let i = 0; i < dots.length; i++) {
+                if (i === currentIndex) {
+                    dots[i].className = 'h-1.5 md:h-2 w-6 md:w-8 rounded-full bg-[#009EE2] transition-all duration-300';
+                } else {
+                    dots[i].className = 'h-1.5 md:h-2 w-1.5 md:w-2.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all duration-300';
+                }
+            }
+
+            // Actualizar resaltado en la lista lateral
+            const itemContainers = slideItemsContainer.children;
+            for (let i = 0; i < itemContainers.length; i++) {
+                if (i === currentIndex) {
+                    itemContainers[i].className = 'p-3 rounded-lg border text-xs flex flex-col gap-2 transition bg-slate-800 border-mavegsa-blue/50';
+                } else {
+                    itemContainers[i].className = 'p-3 rounded-lg border text-xs flex flex-col gap-2 transition bg-slate-850 border-slate-800';
+                }
+            }
+        }
+
+        // Auto-reproducir (Autoplay Core)
+        function startAutoplay() {
+            if (!autoplayEnabled) return;
+            
+            const progressIndicator = document.getElementById('autoplay-progress');
+            progressPercent = 0;
+            progressIndicator.style.transition = 'none';
+            progressIndicator.style.width = '0%';
+            
+            // Iniciar animación CSS nativa para la barra de progreso
+            setTimeout(() => {
+                progressIndicator.style.transition = `width ${autoplaySpeed}ms linear`;
+                progressIndicator.style.width = '100%';
+            }, 50);
+
+            autoplayTimer = setInterval(() => {
+                navigate('next');
+                
+                // Reiniciar barra para el siguiente slide
+                progressIndicator.style.transition = 'none';
+                progressIndicator.style.width = '0%';
+                setTimeout(() => {
+                    progressIndicator.style.transition = `width ${autoplaySpeed}ms linear`;
+                    progressIndicator.style.width = '100%';
+                }, 50);
+            }, autoplaySpeed);
+        }
+
+        function stopAutoplay() {
+            if (autoplayTimer) {
+                clearInterval(autoplayTimer);
+                autoplayTimer = null;
+            }
+            const progressIndicator = document.getElementById('autoplay-progress');
+            progressIndicator.style.transition = 'none';
+            progressIndicator.style.width = '0%';
+        }
+
+        function resetAutoplayProgress() {
+            stopAutoplay();
+            if (autoplayEnabled) {
+                startAutoplay();
+            }
+        }
+
+        // Eventos táctiles para dispositivos móviles
+        function initTouchGestures() {
+            let startX = 0;
+            let endX = 0;
+            const threshold = 50;
+
+            const sliderElement = document.getElementById('main-slider');
+
+            sliderElement.addEventListener('touchstart', (e) => {
+                startX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            sliderElement.addEventListener('touchend', (e) => {
+                endX = e.changedTouches[0].screenX;
+                handleGesture();
+            }, { passive: true });
+
+            function handleGesture() {
+                if (startX - endX > threshold) {
+                    navigate('next');
+                    resetAutoplayProgress();
+                } else if (endX - startX > threshold) {
+                    navigate('prev');
+                    resetAutoplayProgress();
+                }
+            }
+        }
+
+        // Parámetros e interfaz
+        function setViewport(device) {
+            const container = document.getElementById('viewport-container');
+            const btns = ['desktop', 'tablet', 'mobile'];
+            const slider = document.getElementById('main-slider');
+            
+            btns.forEach(b => {
+                const btn = document.getElementById(`btn-${b}`);
+                if (b === device) {
+                    btn.className = "px-2.5 py-1 rounded bg-mavegsa-blue text-white font-medium shadow-sm transition";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition";
+                }
+            });
+
+            if (device === 'mobile') {
+                container.style.maxWidth = '375px';
+                container.style.margin = '0 auto';
+                slider.style.height = '320px'; // Altura cómoda para móviles
+            } else if (device === 'tablet') {
+                container.style.maxWidth = '768px';
+                container.style.margin = '0 auto';
+                slider.style.height = '420px';
+            } else {
+                container.style.maxWidth = '100%';
+                container.style.margin = '0';
+                slider.style.height = '500px'; // Por defecto escritorio
+            }
+            resetAutoplayProgress();
+        }
+
+        function setTransition(type) {
+            transitionType = type;
+            const btnSlide = document.getElementById('trans-slide');
+            const btnFade = document.getElementById('trans-fade');
+
+            if (type === 'slide') {
+                btnSlide.className = "py-2 px-3 rounded-lg border bg-mavegsa-blue/10 text-mavegsa-blue border-mavegsa-blue/30 text-sm font-medium flex items-center justify-center gap-2 transition";
+                btnFade.className = "py-2 px-3 rounded-lg border bg-slate-800 text-slate-400 border-slate-700 hover:text-white text-sm font-medium flex items-center justify-center gap-2 transition";
+            } else {
+                btnFade.className = "py-2 px-3 rounded-lg border bg-mavegsa-blue/10 text-mavegsa-blue border-mavegsa-blue/30 text-sm font-medium flex items-center justify-center gap-2 transition";
+                btnSlide.className = "py-2 px-3 rounded-lg border bg-slate-800 text-slate-400 border-slate-700 hover:text-white text-sm font-medium flex items-center justify-center gap-2 transition";
+            }
+            
+            renderSlider();
+            resetAutoplayProgress();
+        }
+
+        // Tipo de ajuste
+        function updateObjectFit(fit) {
+            objectFitType = fit;
+            renderSlider();
+        }
+
+        function toggleAutoplay(enabled) {
+            autoplayEnabled = enabled;
+            if (enabled) {
+                startAutoplay();
+            } else {
+                stopAutoplay();
+            }
+        }
+
+        function updateSpeed(val) {
+            autoplaySpeed = parseInt(val);
+            document.getElementById('speed-label').innerText = `${(autoplaySpeed / 1000).toFixed(1)}s`;
+            resetAutoplayProgress();
+        }
+
+        function setSliderHeight(height) {
+            const slider = document.getElementById('main-slider');
+            slider.style.height = height;
+
+            const buttons = event.target.parentNode.children;
+            for (let b of buttons) {
+                b.className = "py-1 px-2 text-xs rounded border border-slate-700 bg-slate-800 text-slate-300 hover:border-mavegsa-blue";
+            }
+            event.target.className = "py-1 px-2 text-xs rounded border border-mavegsa-blue bg-mavegsa-blue/10 text-mavegsa-blue";
+        }
+
+        // Manipulación de Slides
+        function editSlideField(index, field, value) {
+            slidesData[index][field] = value;
+            renderSlider();
+        }
+
+        function deleteSlide(index) {
+            if (slidesData.length <= 1) return;
+            slidesData.splice(index, 1);
+            if (currentIndex >= slidesData.length) {
+                currentIndex = slidesData.length - 1;
+            }
+            renderSlider();
+            renderControlList();
+            resetAutoplayProgress();
+        }
+
+        function addNewSlide() {
+            const newId = slidesData.length ? Math.max(...slidesData.map(s => s.id)) + 1 : 1;
+            slidesData.push({
+                id: newId,
+                imgUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1600&auto=format&fit=crop",
+                title: "NUEVOS CIELOS RASOS MAVEGSA",
+                desc: "Soluciones de suspensión metálica con placas acústicas que otorgan confort, elegancia y seguridad a tus ambientes.",
+                btnText: "Saber Más",
+                btnLink: "https://mavegsa.com/site/"
+            });
+            goToSlide(slidesData.length - 1);
+            renderSlider();
+            renderControlList();
+            resetAutoplayProgress();
+        }
+
+        // Exportación de Código
+        function generateCleanCode() {
+            const isFade = transitionType === 'fade';
+            const slidesJS = JSON.stringify(slidesData, null, 8);
+
+            return `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slider Responsivo de Alta Resolución | Mavegsa</title>
+    <!-- Iconos opcionales (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* PALETA DE COLORES OFICIALES MAVEGSA */
+        :root {
+            --mavegsa-blue: #009EE2;      /* Celeste/Azul Principal */
+            --mavegsa-orange: #FF8200;    /* Naranja Secundario */
+            --mavegsa-dark: #0C1E36;      /* Azul Marino Oscuro para overlays */
+            --mavegsa-transition-speed: 0.7s;
+        }
+
+        /* ESTILOS DEL SLIDER */
+        .maveg-slider-container {
+            position: relative;
+            width: 100%;
+            height: 500px; /* Ajustable en escritorio */
+            overflow: hidden;
+            background-color: #000;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+        }
+
+        /* Envoltura de diapositivas */
+        .maveg-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: ${isFade ? 'block' : 'flex'};
+            ${isFade ? '' : 'transition: transform var(--mavegsa-transition-speed) cubic-bezier(0.4, 0, 0.2, 1);'}
+        }
+
+        /* Diapositiva Unitaria */
+        .maveg-slide {
+            position: ${isFade ? 'absolute' : 'relative'};
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+            overflow: hidden;
+            ${isFade ? 'opacity: 0; pointer-events: none; transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;' : ''}
+        }
+
+        .maveg-slide.active {
+            ${isFade ? 'opacity: 1; pointer-events: auto;' : ''}
+        }
+
+        /* Etiqueta IMG nativa con object-fit para máxima resolución y nitidez */
+        .maveg-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: ${objectFitType};
+            pointer-events: none;
+        }
+
+        /* Overlay degradado corporativo Mavegsa */
+        .maveg-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(12,30,54,0.95) 0%, rgba(12,30,54,0.70) 50%, rgba(0,0,0,0.15) 100%);
+            z-index: 1;
+        }
+
+        /* Capa de contenido de textos */
+        .maveg-content {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            padding: 0 8%;
+            z-index: 2;
+        }
+
+        .maveg-text-box {
+            width: 100%;
+            max-width: 650px;
+            transform: translateY(15px);
+            opacity: 0;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
+        }
+
+        .maveg-slide.active .maveg-text-box {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Etiqueta con el color naranja oficial de Mavegsa */
+        .maveg-tag {
+            display: inline-block;
+            background: var(--mavegsa-orange);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 99px;
+            margin-bottom: 12px;
+            letter-spacing: 0.1em;
+            box-shadow: 0 4px 12px rgba(255, 130, 0, 0.25);
+        }
+
+        .maveg-title {
+            color: #ffffff;
+            font-size: clamp(1.4rem, 4vw, 2.5rem); /* Tipografía fluida responsiva */
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 0 0 12px 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .maveg-desc {
+            color: #cbd5e1;
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Botón con el azul oficial de Mavegsa */
+        .maveg-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--mavegsa-blue);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: clamp(10px, 1.8vw, 14px);
+            text-decoration: none;
+            padding: clamp(8px, 1.5vw, 12px) clamp(16px, 3.5vw, 26px);
+            border-radius: 8px;
+            transition: background 0.25s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 158, 226, 0.2);
+        }
+
+        .maveg-btn:hover {
+            background: var(--mavegsa-orange);
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 20px rgba(255, 130, 0, 0.3);
+        }
+
+        /* Botones de Navegación */
+        .maveg-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(12, 30, 54, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .maveg-nav-btn:hover {
+            background: var(--mavegsa-blue);
+            color: #fff;
+            border-color: var(--mavegsa-blue);
+        }
+
+        .maveg-prev { left: 20px; }
+        .maveg-next { right: 20px; }
+
+        /* Puntos Indicadores (Dots) */
+        .maveg-dots {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            display: flex;
+            gap: 8px;
+        }
+
+        .maveg-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .maveg-dot.active {
+            width: 32px;
+            background: var(--mavegsa-blue);
+            border-radius: 99px;
+        }
+
+        /* Barra de progreso de Autoplay */
+        .maveg-progress-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            z-index: 10;
+        }
+
+        .maveg-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--mavegsa-blue);
+            transition: width linear;
+        }
+
+        /* Responsividad Móvil */
+        @media (max-width: 768px) {
+            .maveg-slider-container { height: 320px; }
+            .maveg-title { margin-bottom: 8px; }
+            .maveg-desc { margin-bottom: 15px; line-clamp: 3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+            .maveg-nav-btn { width: 32px; height: 32px; font-size: 11px; }
+            .maveg-prev { left: 8px; }
+            .maveg-next { right: 8px; }
+            .maveg-content { padding: 0 24px; }
+            .maveg-tag { font-size: 9px; padding: 2px 8px; margin-bottom: 8px; }
+            .maveg-dot { width: 8px; height: 8px; }
+            .maveg-dot.active { width: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTENEDOR DEL SLIDER MAVEGSA -->
+    <div class="maveg-slider-container" id="maveg-slider">
+        
+        <!-- Barra de Progreso -->
+        <div class="maveg-progress-track">
+            <div class="maveg-progress-bar" id="maveg-progress"></div>
+        </div>
+
+        <!-- Diapositivas -->
+        <div class="maveg-wrapper" id="maveg-wrapper">
+            <!-- Estructura Dinámica -->
+        </div>
+
+        <!-- Navegación -->
+        <button class="maveg-nav-btn maveg-prev" onclick="moveSlide(-1)" aria-label="Anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="maveg-nav-btn maveg-next" onclick="moveSlide(1)" aria-label="Siguiente">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- Indicadores -->
+        <div class="maveg-dots" id="maveg-dots"></div>
+
+    </div>
+
+    <!-- MOTOR JAVASCRIPT VANILLA -->
+    <script>
+        // Arreglo de diapositivas
+        const slides = ${slidesJS};
+
+        let currentIdx = 0;
+        const transitionType = "${transitionType}";
+        const autoplayDuration = ${autoplaySpeed};
+        let autoplayInterval = null;
+
+        const wrapper = document.getElementById('maveg-wrapper');
+        const dotsContainer = document.getElementById('maveg-dots');
+        const progressBar = document.getElementById('maveg-progress');
+
+        // Inicializar el Slider
+        function initSlider() {
+            wrapper.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            slides.forEach((slide, i) => {
+                const slideDiv = document.createElement('div');
+                slideDiv.className = \`maveg-slide \${i === 0 ? 'active' : ''}\`;
+                
+                slideDiv.innerHTML = \`
+                    <img class="maveg-img" src="\${slide.imgUrl}" alt="\${slide.title}">
+                    <div class="maveg-overlay"></div>
+                    <div class="maveg-content">
+                        <div class="maveg-text-box">
+                            <span class="maveg-tag">Mavegsa Especialistas</span>
+                            <h2 class="maveg-title">\${slide.title}</h2>
+                            <p class="maveg-desc">\${slide.desc}</p>
+                            <a href="\${slide.btnLink}" class="maveg-btn">
+                                \${slide.btnText} <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                \`;
+                wrapper.appendChild(slideDiv);
+
+                // Crear Dot
+                const dot = document.createElement('button');
+                dot.className = \`maveg-dot \${i === 0 ? 'active' : ''}\`;
+                dot.onclick = () => selectSlide(i);
+                dotsContainer.appendChild(dot);
+            });
+
+            updateSliderUI();
+            startAutoplay();
+            initSwipes();
+        }
+
+        // Refrescar el estado activo
+        function updateSliderUI() {
+            const domSlides = document.querySelectorAll('.maveg-slide');
+            const domDots = document.querySelectorAll('.maveg-dot');
+
+            if (transitionType === 'fade') {
+                domSlides.forEach((slide, idx) => {
+                    if (idx === currentIdx) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                });
+            } else {
+                wrapper.style.transform = \`translateX(-\\${currentIdx * 100}%)\`;
+                domSlides.forEach((slide, idx) => {
+                    if (idx === currentIdx) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                });
+            }
+
+            // Actualizar Puntos
+            domDots.forEach((dot, idx) => {
+                if (idx === currentIdx) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function moveSlide(dir) {
+            if (dir === 1) {
+                currentIdx = (currentIdx + 1) % slides.length;
+            } else {
+                currentIdx = (currentIdx - 1 + slides.length) % slides.length;
+            }
+            updateSliderUI();
+            resetAutoplay();
+        }
+
+        function selectSlide(idx) {
+            currentIdx = idx;
+            updateSliderUI();
+            resetAutoplay();
+        }
+
+        function startAutoplay() {
+            progressBar.style.transition = 'none';
+            progressBar.style.width = '0%';
+            setTimeout(() => {
+                progressBar.style.transition = \`width \${autoplayDuration}ms linear\`;
+                progressBar.style.width = '100%';
+            }, 50);
+
+            autoplayInterval = setInterval(() => {
+                currentIdx = (currentIdx + 1) % slides.length;
+                updateSliderUI();
+                
+                progressBar.style.transition = 'none';
+                progressBar.style.width = '0%';
+                setTimeout(() => {
+                    progressBar.style.transition = \`width \${autoplayDuration}ms linear\`;
+                    progressBar.style.width = '100%';
+                }, 50);
+            }, autoplayDuration);
+        }
+
+        function resetAutoplay() {
+            clearInterval(autoplayInterval);
+            startAutoplay();
+        }
+
+        function initSwipes() {
+            let startX = 0;
+            const threshold = 50;
+            const slider = document.getElementById('maveg-slider');
+
+            slider.addEventListener('touchstart', (e) => {
+                startX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            slider.addEventListener('touchend', (e) => {
+                let endX = e.changedTouches[0].screenX;
+                if (startX - endX > threshold) {
+                    moveSlide(1);
+                } else if (endX - startX > threshold) {
+                    moveSlide(-1);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('DOMContentLoaded', initSlider);
+    <\/script>
+</body>
+</html>`;
+        }
+
+        // Acciones del modal
+        function openCodeModal() {
+            const modal = document.getElementById('code-modal');
+            const codeBlock = document.getElementById('code-block');
+            
+            const copyIcon = document.getElementById('copy-icon');
+            const copyText = document.getElementById('copy-text');
+            copyIcon.className = "fa-solid fa-copy";
+            copyText.innerText = "Copiar Código";
+
+            const generated = generateCleanCode();
+            codeBlock.textContent = generated;
+
+            modal.style.display = 'flex';
+        }
+
+        // Cerrar modal
+        function closeCodeModal() {
+            document.getElementById('code-modal').style.display = 'none';
+        }
+
+        // Copiar al portapapeles
+        function copyGeneratedCode() {
+            const codeText = document.getElementById('code-block').textContent;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = codeText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                
+                const copyIcon = document.getElementById('copy-icon');
+                const copyText = document.getElementById('copy-text');
+                
+                copyIcon.className = "fa-solid fa-check text-emerald-400";
+                copyText.innerText = "¡Copiado con Éxito!";
+                
+                setTimeout(() => {
+                    copyIcon.className = "fa-solid fa-copy";
+                    copyText.innerText = "Copiar Código";
+                }, 3000);
+
+            } catch (err) {
+                console.error('Error al intentar copiar', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>
